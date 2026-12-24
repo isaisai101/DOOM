@@ -11,6 +11,11 @@ typedef struct { uint8_t r, g, b; } color_t;
 #define COL_BLUE   ((color_t){ 0,   0,   255 })
 #define COL_YELLOW ((color_t){ 255, 255,   0 })
 #define COL_GRAY   ((color_t){ 128, 128, 128 })
+#define HUE(n) ((n) * 0.618034f * 6.28318f)
+#define COL_RAND(n, light) ((color_t){                     \
+    .r = (light) * (1 + 0.5f * cosf(HUE(n))),              \
+    .g = (light) * (1 + 0.5f * cosf(HUE(n) - 2.0944f)),    \
+    .b = (light) * (1 + 0.5f * cosf(HUE(n) + 2.0944f)) })
 
 #define DEG2RAD(d) ((d) * (float)M_PI / 180.0f)
 

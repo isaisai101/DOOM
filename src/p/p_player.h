@@ -5,8 +5,7 @@
 typedef struct {
     int x, y;
     float dir;
-    vertex_t mo;
-    float viewz;
+    vertex_t mom;
 } player_t;
 
 extern player_t player;

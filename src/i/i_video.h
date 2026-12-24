@@ -5,6 +5,7 @@
 #define SCREEN_WIDTH 1920
 #define SCREEN_HEIGHT 1080
 
+extern color_t screen[SCREEN_WIDTH * SCREEN_HEIGHT];
 extern bool closewindow;
 
 void I_InitGraphics(void);     // create window + renderer

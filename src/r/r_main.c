@@ -5,11 +5,15 @@ float viewx, viewy, viewz, viewangle;
 int segs_left;
 
 void R_Update() {
-    viewx     = player.mo.x;
-    viewy     = player.mo.y;
+    viewx     = player.x;
+    viewy     = player.y;
     viewangle = player.dir;
-    viewz     = player.viewz;      // floor height + eye height (41), plus walking bob
+    viewz = R_PointInSector(viewx, viewy, numnodes - 1)->floor_h + 41;      // floor height + eye height (41), plus walking bob
 
-    segs_left = SDL_GetTicks() / 10;   // one more seg every second
+    R_ClearClips();
     R_RenderBSPNode(numnodes - 1);
+}
+
+int R_PointOnSide(float x, float y, node_t *node) {
+    return node->dy * (x - node->x) <= (y - node->y) * node->dx;
 }

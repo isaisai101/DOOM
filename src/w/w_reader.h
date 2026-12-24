@@ -14,7 +14,17 @@ typedef struct {
     char name[8];
 } filelump_t;
 
-enum { ML_LABEL, ML_THINGS, ML_LINEDEFS, ML_SIDEDEFS, ML_VERTEXES };
+enum {
+    ML_LABEL,      // 0
+    ML_THINGS,     // 1
+    ML_LINEDEFS,   // 2
+    ML_SIDEDEFS,   // 3
+    ML_VERTEXES,   // 4
+    ML_SEGS,       // 5
+    ML_SSECTORS,   // 6
+    ML_NODES,      // 7
+    ML_SECTORS     // 8
+};
 
 int W_Open(const char *filename);
 void W_Close();

@@ -40,6 +40,19 @@ typedef struct {
     int16_t offset;     // distance from the linedef's start, for texture alignment
 } rawseg_t;
 
+typedef struct {
+    int16_t floor_h, ceil_h;
+    char    floor_tex[8], ceil_tex[8];   // texture names
+    int16_t light;                       // brightness, 0 to 255
+    int16_t special, tag;                // effects, and links to switches
+} rawsector_t;
+
+typedef struct {
+    int16_t x_offset, y_offset;
+    char    upper_tex[8], lower_tex[8], middle_tex[8];
+    int16_t sector;                      // index into sectors
+} rawside_t;
+
 int numvertexes;
 int numlinedefs;
 int numnodes;
@@ -48,6 +61,8 @@ linedef_t *linedefs;
 node_t *nodes;
 subsector_t *subsectors;
 seg_t *segs;
+sector_t *sectors;
+side_t *sides;
 
 void *W_LoadLump(int lump, size_t elemsize)
 {
@@ -79,7 +94,7 @@ int P_LoadVertexes(int lump) {
     return 1;
 }
 
-int P_LoadLines(int lump) {
+int P_LoadLinedefs(int lump) {
     int bytes = W_LumpLength(lump);
     int len = bytes / sizeof(rawlinedef_t);
 
@@ -92,8 +107,8 @@ int P_LoadLines(int lump) {
     for (int i = 0; i < len; i++) {
         linedefs[i].v1 = raw[i].v1;
         linedefs[i].v2 = raw[i].v2;
-        for (int j = 0; j < 2; j++)
-            linedefs[i].sidenum[j] = raw[i].sidenum[j];
+        linedefs[i].sidenum[0] = raw[i].sidenum[0];   // raw is uint16_t
+        linedefs[i].sidenum[1] = (raw[i].sidenum[1] == 0xFFFF) ? -1 : raw[i].sidenum[1];   // raw is uint16_t
     }
     free(raw);
 
@@ -154,6 +169,8 @@ int P_LoadSubsectors(int lump) {
         subsectors[i].numsegs = raw[i].numsegs;
         subsectors[i].firstseg = raw[i].firstseg;
     }
+
+    return 1;
 }
 
 int P_LoadSegs(int lump) {
@@ -163,12 +180,6 @@ int P_LoadSegs(int lump) {
     rawseg_t *raw = W_LoadLump(lump, sizeof(rawseg_t));
     if (!raw) return 0;
 
-    int16_t v1, v2;     // start and end vertex
-    int16_t angle;      // direction of the seg, in BAM (top 16 bits)
-    int16_t linedef;    // which linedef it was cut from
-    int16_t side;       // 0 = front side of that linedef, 1 = back side
-    int16_t offset;     // distance from the linedef's start, for texture alignment
-
     segs = mymalloc(len * sizeof(seg_t));
     for (int i = 0; i < len; i++) {
         segs[i].v1 = raw[i].v1, segs[i].v2 = raw[i].v2;
@@ -177,19 +188,52 @@ int P_LoadSegs(int lump) {
         segs[i].side = raw[i].side;
         segs[i].offset = raw[i].offset;
     }
+
+    return 1;
+}
+
+int P_LoadSides(int lump) {
+    int bytes = W_LumpLength(lump);
+    int len = bytes / sizeof(rawside_t);
+
+    rawside_t *raw = W_LoadLump(lump, sizeof(rawside_t));
+    if (!raw) return 0;
+
+    sides = mymalloc(len * sizeof(side_t));
+    for (int i = 0; i < len; i++) {
+        sides[i].sector = raw[i].sector;
+    }
+
+    return 1;
+}
+
+int P_LoadSectors(int lump) {
+    int bytes = W_LumpLength(lump);
+    int len = bytes / sizeof(rawsector_t);
+
+    rawsector_t *raw = W_LoadLump(lump, sizeof(rawsector_t));
+    if (!raw) return 0;
+
+    sectors = mymalloc(len * sizeof(sector_t));
+    for (int i = 0; i < len; i++) {
+        sectors[i].ceil_h = raw[i].ceil_h;
+        sectors[i].floor_h = raw[i].floor_h;
+    }
+
+    return 1;
 }
 
 int P_SetupLevel(const char *mapname) {
     int m = W_FindLump(mapname);
     if (m < 0) return 0;
     if (!P_LoadVertexes(m + ML_VERTEXES)) return 0;
-    if (!P_LoadLines(m + ML_LINEDEFS)) return 0;
-
-    if (!P_LoadThings(W_FindLump("THINGS"))) return 0;
-
+    if (!P_LoadLinedefs(m + ML_LINEDEFS)) return 0;
+    if (!P_LoadSides(m + ML_SIDEDEFS)) return 0;
+    if (!P_LoadSectors(m + ML_SECTORS)) return 0;
+    if (!P_LoadThings(m + ML_THINGS)) return 0;
     // BSP
-    if (!P_LoadNodes(W_FindLump("NODES"))) return 0;
-    if (!P_LoadSubsectors(W_FindLump("SSECTORS"))) return 0;
-    if (!P_LoadSegs(W_FindLump("SEGS"))) return 0;
+    if (!P_LoadNodes(m + ML_NODES)) return 0;
+    if (!P_LoadSubsectors(m + ML_SSECTORS)) return 0;
+    if (!P_LoadSegs(m + ML_SEGS)) return 0;
     return 1;
 }

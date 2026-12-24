@@ -13,7 +13,7 @@ int main(int argc, char *argv[]) {
         I_CheckEvents();
         I_StartFrame();
         
-        AM_DrawMap();
+        // AM_DrawMap();
         R_Update();
 
         I_FinishFrame();
