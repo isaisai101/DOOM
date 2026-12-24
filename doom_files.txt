@@ -1,0 +1,39 @@
+DOOM ENGINE - FILES AND PREFIXES
+================================
+
+PREFIXES (original Doom)
+------------------------
+The prefix is on both the file name and the function names (R_Init, W_CacheLumpName).
+C has no namespaces, so prefixes keep names from clashing and show which module a function is from.
+
+i_    system     the only part that talks to the OS: window, keyboard, sound card, network
+d_    main       startup and the main loop
+g_    game       game flow: start/end level, save/load, demos, input -> ticcmd
+p_    play       the game world: movement, collision, monsters, doors, damage, map loading
+r_    render     drawing the 3D view
+w_    WAD        reading lumps from the WAD file
+z_    zone       Doom's own memory manager
+v_    video      2D drawing of pictures to the screen buffer (menus, HUD)
+s_    sound      which sounds play, how loud, from where
+m_    misc       menus, fixed-point math, random numbers, config, command line
+st_   status bar the bottom bar with health and ammo
+hu_   HUD        on-screen messages and chat
+am_   automap    the top-down 2D map
+wi_   intermission  screen between levels
+f_    finale     end-of-episode text, screen melt effect
+
+
+MY ENGINE FILES (minimal: 2D map + 3D view)
+-------------------------------------------
+main.c          starts everything; main loop: input -> move player -> draw -> show frame
+i_video.c/.h    the only file that uses SDL: window, keys, 320x200 buffer -> real colors (PLAYPAL) -> screen
+w_wad.c/.h      open the WAD, read the directory, find and read lumps
+doomdata.h      map structs as stored in the WAD (vertex, linedef, sidedef, sector, thing, seg, subsector, node)
+r_defs.h        map structs as used in memory (pointers instead of index numbers)
+p_setup.c/.h    load a map: find E1M1, read its lumps, fill memory structs, find player start (THING type 1)
+p_player.c/.h   player position and angle; move and turn (no collision at first)
+am_map.c/.h     2D top-down map: every linedef as a line, player as an arrow
+r_main.c/.h     each frame: set up the camera from the player, clear screen, start the BSP walk
+r_bsp.c         walk the NODES tree, nearest walls first; give each seg to r_segs
+r_segs.c        work out which screen columns a wall covers and how tall; draw it; skip columns already blocked
+r_draw.c        lowest level: draw one vertical line of pixels (wall) or one horizontal line (floor)
