@@ -8,14 +8,10 @@ static SDL_Texture *texture;
 color_t screen[SCREEN_WIDTH * SCREEN_HEIGHT];
 
 void I_InitGraphics() {
-    SDL_Init(SDL_INIT_VIDEO);
-    SDL_CreateWindowAndRenderer("doom", 1920, 1080, SDL_WINDOW_RESIZABLE, &window, &renderer);
-    SDL_SetRenderLogicalPresentation(renderer, SCREEN_WIDTH, SCREEN_HEIGHT, SDL_LOGICAL_PRESENTATION_LETTERBOX);
-    closewindow = false;
-
-    texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGB24,
-                            SDL_TEXTUREACCESS_STREAMING,
-                            SCREEN_WIDTH, SCREEN_HEIGHT);
+    if (!SDL_Init(SDL_INIT_VIDEO) ||
+        !SDL_CreateWindowAndRenderer("doom", 1920, 1080, SDL_WINDOW_RESIZABLE, &window, &renderer) ||
+        !(texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_RGB24, SDL_TEXTUREACCESS_STREAMING, SCREEN_WIDTH, SCREEN_HEIGHT)))
+        I_Error(SDL_GetError());
 }
 
 void I_ShutdownGraphics(void) {
@@ -46,6 +42,7 @@ void I_FillScreen() {
 void I_StartFrame() {
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255); 
     SDL_RenderClear(renderer); 
+    memset(screen, 0, sizeof screen);
 }
 
 void I_FinishFrame() {

@@ -8,7 +8,7 @@ void R_Update() {
     viewx     = player.x;
     viewy     = player.y;
     viewangle = player.dir;
-    viewz = R_PointInSector(viewx, viewy, numnodes - 1)->floor_h + 41;      // floor height + eye height (41), plus walking bob
+    viewz = R_PointInSector(viewx, viewy, numnodes - 1)->floor_h + 41;      // floor height + eye height (41)
 
     R_ClearClips();
     R_RenderBSPNode(numnodes - 1);

@@ -17,6 +17,7 @@
 #include "r_main.h"
 #include "r_segs.h"
 #include "r_bsp.h"
+#include "p_tick.h"
 #include "p_player.h"
 #include "p_setup.h"
 #include "w_reader.h"

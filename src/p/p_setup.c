@@ -107,8 +107,8 @@ int P_LoadLinedefs(int lump) {
     for (int i = 0; i < len; i++) {
         linedefs[i].v1 = raw[i].v1;
         linedefs[i].v2 = raw[i].v2;
-        linedefs[i].sidenum[0] = raw[i].sidenum[0];   // raw is uint16_t
-        linedefs[i].sidenum[1] = (raw[i].sidenum[1] == 0xFFFF) ? -1 : raw[i].sidenum[1];   // raw is uint16_t
+        linedefs[i].sidenum[0] = raw[i].sidenum[0];
+        linedefs[i].sidenum[1] = raw[i].sidenum[1];
     }
     free(raw);
 
@@ -183,7 +183,7 @@ int P_LoadSegs(int lump) {
     segs = mymalloc(len * sizeof(seg_t));
     for (int i = 0; i < len; i++) {
         segs[i].v1 = raw[i].v1, segs[i].v2 = raw[i].v2;
-        segs[i].angle = (uint16_t)raw[i].angle * (2 * M_PI / 65536.0f);
+        segs[i].angle = (uint16_t)raw[i].angle * (2 * PI / 65536.0f);
         segs[i].linedef = raw[i].linedef;
         segs[i].side = raw[i].side;
         segs[i].offset = raw[i].offset;

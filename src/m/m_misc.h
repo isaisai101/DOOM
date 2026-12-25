@@ -17,7 +17,9 @@ typedef struct { uint8_t r, g, b; } color_t;
     .g = (light) * (1 + 0.5f * cosf(HUE(n) - 2.0944f)),    \
     .b = (light) * (1 + 0.5f * cosf(HUE(n) + 2.0944f)) })
 
-#define DEG2RAD(d) ((d) * (float)M_PI / 180.0f)
+
+#define PI 3.14159265f
+#define DEG2RAD(d) ((d) * (float)PI / 180.0f)
 
 static inline int imin(int a, int b) { return a < b ? a : b; }
 static inline int imax(int a, int b) { return a > b ? a : b; }
